@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: screenshot-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_CONCURRENT
+        value: "1"
+      - key: API_KEY
+        sync: false

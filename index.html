@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShotAPI | Website screenshots on any device</title>
+<meta name="description" content="Capture full-page website screenshots as iPhone, Android, iPad, macOS or desktop. Paste a link, get an image.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#080D1A; --deep:#0E1628; --line:rgba(255,255,255,.1); --line2:rgba(255,255,255,.18);
+  --text:#EEF0F6; --mute:#8F9BB4; --gold:#D8B26A; --gold-hi:#F2DCA6; --glass:rgba(255,255,255,.045);
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Hanken Grotesk',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--ink);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 520px at 78% -8%,rgba(76,111,255,.18),transparent 70%),radial-gradient(700px 420px at -5% 30%,rgba(216,178,106,.08),transparent 70%);background-repeat:no-repeat}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.brand{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.brand i{font-style:normal;color:var(--gold)}
+.nav nav{display:flex;gap:22px;font-size:15px;color:var(--mute)}
+.nav nav a{text-decoration:none}.nav nav a:hover{color:var(--text)}
+
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:start;padding:28px 0 72px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,5.4vw,62px);line-height:1.02;letter-spacing:-.035em;max-width:11em}
+.lede{color:var(--mute);font-size:18px;max-width:30em;margin:18px 0 30px}
+
+.field{display:flex;gap:10px;flex-wrap:wrap}
+.field input[type=text]{flex:1;min-width:220px}
+input[type=text],input[type=number],input[type=password],select{font:inherit;font-size:16px;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.btn{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:12px;padding:14px 26px;cursor:pointer;color:#1B1405;background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 8px 28px -10px rgba(216,178,106,.7);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.65;cursor:progress;transform:none}
+.btn.ghost{color:var(--text);background:var(--glass);border:1px solid var(--line2);box-shadow:none;padding:10px 16px;font-size:14px}
+.btn.ghost:disabled{opacity:.4;cursor:not-allowed}
+
+fieldset{border:0;margin-top:26px}
+legend{font-size:14px;color:var(--mute);margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{cursor:pointer;border:1px solid var(--line);background:var(--glass);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.25;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.seg label small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.seg input:checked+label{border-color:var(--gold);background:rgba(216,178,106,.12)}
+.seg input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:26px}
+.check{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--gold)}
+.row select{width:auto;padding:9px 12px;font-size:15px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;color:var(--mute);font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px}
+.opts label{font-size:13px;color:var(--mute);display:block;margin-bottom:5px}
+.opts input,.opts select{padding:10px 12px;font-size:15px}
+#status{min-height:24px;margin-top:16px;font-size:15px;color:var(--mute)}
+#status.err{color:#FF9AA8}
+
+/* Device stage */
+.stage{position:sticky;top:20px;display:flex;flex-direction:column;align-items:center;gap:18px;padding-bottom:16px}
+.device{position:relative;display:flex;flex-direction:column;background:#04060C;border:1px solid var(--line2);box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset;transition:width .3s,border-radius .3s,padding .3s}
+.screen{position:relative;flex:1;min-height:0;overflow:auto;background:var(--deep);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.screen img{display:none;width:100%;height:auto}
+.device.has .screen img{display:block}
+.device.has .empty{display:none}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--mute);font-size:15px}
+.empty b{font-family:var(--display);color:var(--text);font-size:19px;font-weight:700}
+.loader{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:rgba(8,13,26,.72);backdrop-filter:blur(4px)}
+.device.busy .loader{display:flex}
+.loader span{width:34px;height:34px;border:3px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chrome{display:none;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0B1120}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.chrome i:nth-child(2){background:#FEBC2E}.chrome i:nth-child(3){background:#28C840}
+.chrome em{font-style:normal;flex:1;margin-left:10px;background:rgba(255,255,255,.07);border-radius:8px;padding:4px 12px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.device[data-d=iphone],.device[data-d=android]{width:min(286px,72vw);border-radius:46px;padding:10px}
+.device[data-d=iphone]{aspect-ratio:393/852}.device[data-d=android]{aspect-ratio:412/915;border-radius:36px}
+.device[data-d=iphone] .screen,.device[data-d=android] .screen{border-radius:36px;scrollbar-width:none}
+.device[data-d=android] .screen{border-radius:27px}
+.device[data-d=iphone]::before,.device[data-d=android]::before{content:"";position:absolute;z-index:5;top:19px;left:50%;transform:translateX(-50%);background:#000;border-radius:20px;width:88px;height:25px}
+.device[data-d=android]::before{width:13px;height:13px;border-radius:50%;top:20px}
+.device[data-d=ipad]{width:min(400px,84vw);aspect-ratio:820/1180;border-radius:30px;padding:15px}
+.device[data-d=ipad] .screen{border-radius:14px}
+.device[data-d=mac]{width:min(580px,100%);aspect-ratio:16/10.4;border-radius:16px 16px 4px 4px;padding:12px 12px 14px;margin-bottom:12px}
+.device[data-d=mac] .screen{border-radius:4px}
+.device[data-d=mac]::before{content:"";position:absolute;top:4px;left:50%;width:5px;height:5px;border-radius:50%;background:#1d2538}
+.device[data-d=mac]::after{content:"";position:absolute;left:-5%;bottom:-12px;width:110%;height:12px;border-radius:0 0 18px 18px;background:linear-gradient(#2B3448,#0E1424);border:1px solid var(--line2);border-top:0}
+.device[data-d=desktop]{width:min(600px,100%);aspect-ratio:16/10;border-radius:12px;overflow:hidden}
+.device[data-d=desktop] .chrome{display:flex}
+.device:not(.has){animation:on .9s ease-out 1}
+@keyframes on{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.meta{width:100%;text-align:center;color:var(--mute);font-size:14px;min-height:21px}
+
+/* API section */
+section.api{border-top:1px solid var(--line);padding:72px 0}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.025em;line-height:1.1}
+.api .lede{margin:12px 0 28px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:14px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--text);border-color:var(--gold);background:rgba(216,178,106,.1)}
+.code{position:relative}
+pre{font-family:var(--mono);font-size:13px;line-height:1.7;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:14px;padding:18px 20px;overflow-x:auto;color:#D6DBEA;min-height:96px}
+.code .btn{position:absolute;top:10px;right:10px}
+.table{margin-top:44px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.table div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:13px 18px;border-top:1px solid var(--line);font-size:15px}
+.table div:first-child{border-top:0}
+.table code{font-family:var(--mono);font-size:13px;color:var(--gold-hi)}
+.table span{color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:56px}
+.facts div{padding:0 28px;border-left:1px solid var(--line)}
+.facts div:first-child{padding-left:0;border-left:0}
+.facts h3{font-family:var(--display);font-size:19px;font-weight:700;margin-bottom:6px}
+.facts p{color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:900px){
+  .top{grid-template-columns:1fr;gap:40px}
+  .stage{position:static}
+  .facts{grid-template-columns:1fr;gap:26px}
+  .facts div,.facts div:first-child{padding:0;border-left:0}
+  .table div{grid-template-columns:1fr;gap:2px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="/">Shot<i>API</i></a>
+    <nav><a href="#api">API</a><a href="#params">Options</a></nav>
+  </header>
+
+  <main>
+  <div class="top">
+    <div>
+      <h1>See any website the way your visitors do</h1>
+      <p class="lede">Paste a link and get a full-page screenshot rendered at real iPhone, Android, iPad, Mac or desktop sizes.</p>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <input type="text" id="url" placeholder="example.com" aria-label="Website address" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="go" type="submit">Capture screenshot</button>
+        </div>
+
+        <fieldset>
+          <legend>Device</legend>
+          <div class="seg">
+            <input type="radio" name="device" id="d-iphone" value="iphone" checked><label for="d-iphone">iPhone<small>393 × 852</small></label>
+            <input type="radio" name="device" id="d-android" value="android"><label for="d-android">Android<small>412 × 915</small></label>
+            <input type="radio" name="device" id="d-ipad" value="ipad"><label for="d-ipad">iPad<small>820 × 1180</small></label>
+            <input type="radio" name="device" id="d-mac" value="mac"><label for="d-mac">MacBook<small>1440 × 900</small></label>
+            <input type="radio" name="device" id="d-desktop" value="desktop"><label for="d-desktop">Desktop<small>1920 × 1080</small></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Capture area</legend>
+          <div class="seg">
+            <input type="radio" name="area" id="a-full" value="true" checked><label for="a-full">Full page</label>
+            <input type="radio" name="area" id="a-view" value="false"><label for="a-view">Visible area only</label>
+          </div>
+        </fieldset>
+
+        <div class="row">
+          <label class="check"><input type="checkbox" id="dark"> Dark mode</label>
+          <label class="check">Format
+            <select id="format" aria-label="Image format"><option value="png">PNG</option><option value="jpeg">JPEG</option></select>
+          </label>
+        </div>
+
+        <details>
+          <summary>More options</summary>
+          <div class="opts">
+            <div><label for="wait">Wait until</label><select id="wait"><option value="load">Page load</option><option value="domcontentloaded">DOM ready</option><option value="networkidle">Network idle</option></select></div>
+            <div><label for="delay">Extra delay (ms)</label><input type="number" id="delay" min="0" max="15000" step="100" placeholder="0"></div>
+            <div><label for="scale">Pixel ratio (1-3)</label><input type="number" id="scale" min="1" max="3" placeholder="auto"></div>
+            <div><label for="width">Width (px)</label><input type="number" id="width" min="320" max="3840" placeholder="auto"></div>
+            <div><label for="height">Height (px)</label><input type="number" id="height" min="320" max="3840" placeholder="auto"></div>
+            <div><label for="key">API key</label><input type="password" id="key" placeholder="If your server needs one" autocomplete="off"></div>
+          </div>
+        </details>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div class="stage">
+      <div class="device" id="device" data-d="iphone">
+        <div class="chrome"><i></i><i></i><i></i><em id="chromeUrl">example.com</em></div>
+        <div class="screen" id="screen">
+          <div class="empty" id="empty"><b>Your screenshot appears here</b>Enter a website address and select Capture screenshot.</div>
+          <img id="img" alt="Website screenshot">
+          <div class="loader"><span></span></div>
+        </div>
+      </div>
+      <div class="meta" id="meta"></div>
+      <div class="bar">
+        <button class="btn ghost" id="dl" disabled>Download image</button>
+        <button class="btn ghost" id="open" disabled>Open full size</button>
+        <button class="btn ghost" id="copy" disabled>Copy API link</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="api" id="api">
+    <h2>Call it from your own code</h2>
+    <p class="lede">Every setting you choose above becomes a request. Copy it as a link, a cURL command or a fetch call.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="url">Link</button>
+      <button role="tab" aria-selected="false" data-t="curl">cURL</button>
+      <button role="tab" aria-selected="false" data-t="js">JavaScript</button>
+    </div>
+    <div class="code"><pre id="snippet"></pre><button class="btn ghost" id="copySnip">Copy</button></div>
+
+    <div class="table" id="params">
+      <div><code>url</code><span>Required. The page to capture. http and https only.</span></div>
+      <div><code>device</code><span>iphone, android, ipad, mac or desktop. Default is desktop.</span></div>
+      <div><code>full</code><span>true captures the whole page. false captures the visible area. Default is false.</span></div>
+      <div><code>format</code><span>png or jpeg. Default is png. Use quality (1-100) with jpeg.</span></div>
+      <div><code>wait</code><span>load, domcontentloaded or networkidle. Default is load.</span></div>
+      <div><code>delay</code><span>Extra wait in milliseconds after load, up to 15000.</span></div>
+      <div><code>dark</code><span>true asks the site for its dark colour scheme.</span></div>
+      <div><code>width, height, scale</code><span>Override the viewport size (320-3840) and pixel ratio (1-3).</span></div>
+      <div><code>key</code><span>Your API key, if one is set. You can also send it as an x-api-key header.</span></div>
+    </div>
+
+    <div class="facts">
+      <div><h3>Real browser rendering</h3><p>Pages load in Chromium, so scripts, fonts and layouts match what a visitor sees.</p></div>
+      <div><h3>Lazy content included</h3><p>Full-page captures scroll the page first, so images that load late are not blank.</p></div>
+      <div><h3>Public sites only</h3><p>Requests to local and private network addresses are blocked.</p></div>
+    </div>
+  </section>
+  </main>
+
+  <footer><span>ShotAPI</span><span>Screenshots are rendered with Chromium. Safari layouts may differ slightly.</span></footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), go = $('go'), statusEl = $('status'), dev = $('device'), img = $('img');
+  var blobUrl = null, apiLink = '', fileName = 'screenshot.png', tab = 'url';
+
+  try { $('key').value = localStorage.getItem('shotapi_key') || ''; } catch (e) {}
+
+  function radio(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
+  function normUrl(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    return /^https?:\/\//i.test(v) ? v : 'https://' + v;
+  }
+  function buildParams(forDocs) {
+    var u = normUrl($('url').value);
+    if (!u) { if (!forDocs) return null; u = 'https://example.com'; }
+    var p = new URLSearchParams();
+    p.set('url', u);
+    p.set('device', radio('device'));
+    p.set('full', radio('area'));
+    p.set('format', $('format').value);
+    if ($('wait').value !== 'load') p.set('wait', $('wait').value);
+    if ($('dark').checked) p.set('dark', 'true');
+    if (Number($('delay').value) > 0) p.set('delay', $('delay').value);
+    if ($('scale').value) p.set('scale', $('scale').value);
+    if ($('width').value) p.set('width', $('width').value);
+    if ($('height').value) p.set('height', $('height').value);
+    return p;
+  }
+
+  function renderSnippet() {
+    var p = buildParams(true), o = location.origin, hasKey = $('key').value.trim() !== '', text = '';
+    if (tab === 'url') {
+      text = o + '/screenshot?' + p.toString() + (hasKey ? '&key=YOUR_KEY' : '');
+    } else if (tab === 'curl') {
+      var lines = ['curl -G "' + o + '/screenshot"'];
+      p.forEach(function (v, k) { lines.push('  --data-urlencode "' + k + '=' + v + '"'); });
+      if (hasKey) lines.push('  -H "x-api-key: YOUR_KEY"');
+      lines.push('  -o screenshot.' + (p.get('format') === 'jpeg' ? 'jpg' : 'png'));
+      text = lines.join(' \\\n');
+    } else {
+      var obj = {}; p.forEach(function (v, k) { obj[k] = v; });
+      text = 'const params = new URLSearchParams(' + JSON.stringify(obj, null, 2) + ');\n' +
+        'const res = await fetch("' + o + '/screenshot?" + params' +
+        (hasKey ? ', {\n  headers: { "x-api-key": "YOUR_KEY" }\n}' : '') + ');\n' +
+        'if (!res.ok) throw new Error((await res.json()).error);\n' +
+        'const blob = await res.blob();';
+    }
+    $('snippet').textContent = text;
+  }
+
+  function setFrame(d) { dev.setAttribute('data-d', d); }
+  function showHost(u) { try { $('chromeUrl').textContent = new URL(u).host; } catch (e) {} }
+  function say(msg, isErr) { statusEl.textContent = msg; statusEl.className = isErr ? 'err' : ''; }
+  function flash(btn, text, orig) { btn.textContent = text; setTimeout(function () { btn.textContent = orig; }, 1400); }
+
+  document.querySelectorAll('input[name="device"]').forEach(function (r) {
+    r.addEventListener('change', function () { if (!dev.classList.contains('has')) setFrame(r.value); });
+  });
+  form.addEventListener('input', renderSnippet);
+  form.addEventListener('change', renderSnippet);
+
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tab = b.getAttribute('data-t');
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      renderSnippet();
+    });
+  });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var p = buildParams(false);
+    if (!p) { say('Enter a website address to capture.', true); $('url').focus(); return; }
+    var key = $('key').value.trim();
+    try { localStorage.setItem('shotapi_key', key); } catch (er) {}
+
+    say('');
+    go.disabled = true; go.textContent = 'Capturing...';
+    if (!dev.classList.contains('has')) setFrame(p.get('device'));
+    dev.classList.add('busy');
+    var t0 = Date.now();
+    try {
+      var res = await fetch('/screenshot?' + p.toString(), { headers: key ? { 'x-api-key': key } : {} });
+      if (!res.ok) {
+        var msg = 'The capture failed (error ' + res.status + ').';
+        try { var j = await res.json(); msg = j.error + (j.detail ? ': ' + j.detail : ''); } catch (er) {}
+        throw new Error(msg);
+      }
+      var blob = await res.blob();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = URL.createObjectURL(blob);
+      img.src = blobUrl;
+      setFrame(p.get('device'));
+      showHost(p.get('url'));
+      dev.classList.add('has');
+      $('screen').scrollTop = 0;
+      fileName = 'screenshot-' + p.get('device') + (blob.type === 'image/jpeg' ? '.jpg' : '.png');
+      apiLink = location.origin + '/screenshot?' + p.toString();
+      $('meta').textContent = (p.get('full') === 'true' ? 'Full page' : 'Visible area') + ', ' +
+        Math.round(blob.size / 1024) + ' KB, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+      ['dl', 'open', 'copy'].forEach(function (id) { $(id).disabled = false; });
+      say('Done. Scroll inside the device to see the full capture.');
+    } catch (er) {
+      say(er.message || 'Something went wrong. Check the address and try again.', true);
+    } finally {
+      dev.classList.remove('busy');
+      go.disabled = false; go.textContent = 'Capture screenshot';
+    }
+  });
+
+  $('dl').addEventListener('click', function () {
+    if (!blobUrl) return;
+    var a = document.createElement('a');
+    a.href = blobUrl; a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('open').addEventListener('click', function () { if (blobUrl) window.open(blobUrl, '_blank'); });
+  $('copy').addEventListener('click', async function () {
+    try { await navigator.clipboard.writeText(apiLink); flash($('copy'), 'Copied', 'Copy API link'); }
+    catch (er) { flash($('copy'), 'Copy failed', 'Copy API link'); }
+  });
+  $('copySnip').addEventListener('click', async function () {
+    try { await navigator.clipboard.writeText($('snippet').textContent); flash($('copySnip'), 'Copied', 'Copy'); }
+    catch (er) { flash($('copySnip'), 'Copy failed', 'Copy'); }
+  });
+
+  renderSnippet();
+})();
+</script>
+</body>
+</html>
